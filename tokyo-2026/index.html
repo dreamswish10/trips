@@ -253,6 +253,19 @@
     color:var(--ink-soft);
     line-height:1.6;
   }
+  .tips-group{
+    display:flex;align-items:baseline;gap:12px;
+    font-family:'Shippori Mincho', serif;font-size:19px;font-weight:600;color:var(--ink);
+    margin:8px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--line);
+  }
+  .tips-group small{font-family:'Noto Sans TC', sans-serif;font-size:12px;font-weight:400;color:var(--muted);letter-spacing:.05em}
+  .tips-group ~ .quick-tips{margin-bottom:36px}
+  .tip .t-lead{font-size:12.5px;color:var(--vermillion);margin:-2px 0 8px;line-height:1.5}
+  .tip .t-list{list-style:none;margin:0;padding:0}
+  .tip .t-list li{position:relative;padding-left:14px;margin:7px 0 0;font-size:13px;line-height:1.6;color:var(--ink-soft)}
+  .tip .t-list li:first-child{margin-top:0}
+  .tip .t-list li::before{content:"";position:absolute;left:2px;top:.66em;width:5px;height:5px;border-radius:50%;background:var(--vermillion);opacity:.75}
+  .tip .t-list strong{color:var(--ink)}
 
   /* ========== DAYS ========== */
   .days{
@@ -1131,6 +1144,21 @@
     white-space:nowrap;
   }
   .filter-chip:hover{border-color:var(--vermillion);color:var(--vermillion)}
+  .places-regions{
+    display:flex;gap:8px;align-items:center;margin-top:10px;
+    overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px;
+  }
+  .places-regions::-webkit-scrollbar{display:none}
+  .regions-label{flex:none;font-size:11px;letter-spacing:.1em;color:var(--muted)}
+  .region-chip{flex:none}
+  .region-chip small{margin-left:5px;font-size:10px;opacity:.65}
+  .places-group-head{
+    grid-column:1/-1;display:flex;align-items:baseline;gap:10px;
+    font-family:'Shippori Mincho', serif;font-size:18px;font-weight:600;color:var(--ink);
+    margin:18px 0 0;padding-bottom:6px;border-bottom:1px solid var(--line);
+  }
+  .places-group-head:first-child{margin-top:0}
+  .places-group-head small{font-family:'Noto Sans TC', sans-serif;font-size:12px;font-weight:400;color:var(--muted)}
   .filter-chip.is-active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
   .places-toolbar{
     display:flex;
@@ -1730,66 +1758,148 @@
     <span class="tag">Trip Notes</span>
   </div>
 
+  <h3 class="tips-group"><span>行程基本</span><small>航班 · 住宿 · 交通 · 天氣</small></h3>
   <div class="quick-tips">
     <div class="tip">
-      <span class="icon">待</span>
-      <div class="t-title">航班與住宿</div>
-      <div class="t-body"><strong>航班已定</strong>:去程 <strong>12/25 CI100 09:30 TPE → NRT</strong>(約 13:30 抵達)、回程 <strong>1/1 CI105 NRT 17:45 起飛</strong>。<strong>住宿三處</strong>:<strong>①淺草寺附近的 Airbnb 12/25-12/29(4 晚,地址入住前提供)</strong>、②輕井澤追分 12/27 一晚(另訂、東京房間保留)、<strong>③淺草豪景酒店別館六區 12/29-1/1(3 晚)</strong>。整趟東京都住淺草:<strong>淺草寺走路就到、晴空塔一站、上野兩站</strong>,1/1 初詣零通勤,回程從淺草搭京成就能到成田。<strong>年末年始是日本最旺的檔期</strong>,飯店與新幹線指定席越早訂越好,熱門親子飯店 10 月就會滿。</div>
+      <span class="icon">航</span>
+      <div class="t-title">航班</div>
+      <ul class="t-list">
+        <li><strong>去程</strong> 12/25 CI100 09:30 TPE → NRT,約 13:30 抵達</li>
+        <li><strong>回程</strong> 1/1 CI105 NRT 17:45 起飛,14:45 前到機場</li>
+        <li>入境前填好 <strong>Visit Japan Web</strong>,QR 截圖存手機</li>
+      </ul>
     </div>
     <div class="tip">
-      <span class="icon">雪</span>
-      <div class="t-title">玩雪 · 輕井澤王子滑雪場</div>
-      <div class="t-body">這趟有<strong>兩個雪場</strong>:Day 3-4 輕井澤(待確認)與 <strong>Day 6 越後湯澤 GALA(當天來回)</strong>。<strong>GALA:東京駅搭上越新幹線 71 分、車站直結雪場</strong>,雪具現場租、滑完有溫泉,早割一日纜車券 ¥4,800,<strong>雪遊びパーク 上季免費</strong>(本季要再確認,南區停止營業)。輕井澤王子:<strong>小學生以下纜車免費</strong>,大人一日券年末年始屬最高價期約 ¥13,000。不滑雪只玩雪的話買<strong>キッズパーク(雪樂園)入園券約 ¥2,300-3,000(含雪橇)</strong>,2 歲以下免費,有魔毯電扶梯、雪橇坡、雪上甜甜圈。<strong>5 歲和 8 歲建議先玩雪樂園</strong>,想上課再單買兒童滑雪課。票價每年調整,出發前上官網再確認。</div>
-    </div>
-    <div class="tip">
-      <span class="icon">天</span>
-      <div class="t-title">天氣與穿著 · 真的會冷</div>
-      <div class="t-body">東京 12 月底白天 9-11°C、清晨 2-4°C,乾冷有風但幾乎不積雪。<strong>輕井澤完全不同等級</strong>:日間 0-3°C、清晨常到 -7°C,地面結冰。東京用<strong>發熱衣 + 毛衣 + 防風外套</strong>就夠,輕井澤要<strong>防水防風雪衣雪褲 + 防滑雪靴 + 手套帽子</strong>,詳見行前準備頁。</div>
-    </div>
-    <div class="tip">
-      <span class="icon">車</span>
-      <div class="t-title">富士山包車一日</div>
-      <div class="t-body">Day 2 全天包車(已訂)。冬季富士山<strong>能見度最好</strong>,但<strong>山區路面會結冰</strong>,務必跟車行確認是<strong>雪胎或鏈條</strong>。沿途河口湖、新倉山淺間公園、大石公園都在戶外,體感比東京低 5-8°C,當天穿輕井澤等級的衣服。建議提早跟司機確認集合時間與回程時間。</div>
-    </div>
-    <div class="tip">
-      <span class="icon">年</span>
-      <div class="t-title">年末年始 · 店休與人潮</div>
-      <div class="t-body"><strong>12/29-1/3 很多餐廳、小店、診所都休息</strong>,百貨多半 12/31 提早打烊、1/1 休或延後開門(有些開初賣)。相對的,<strong>神社寺廟 1/1 擠爆</strong>(明治神宮、淺草寺都是三天數百萬人)。帶小孩建議初詣挑<strong>小一點的神社</strong>或 1/1 一大早去。超商全年無休,是年末最可靠的補給。</div>
-    </div>
-    <div class="tip">
-      <span class="icon">初</span>
-      <div class="t-title">跨年與初詣</div>
-      <div class="t-body">12/31 晚上<strong>除夜之鐘</strong>(增上寺、淺草寺)、各地倒數;1/1 清晨<strong>初日の出</strong>。帶小孩不用硬撐到午夜,飯店看 NHK 紅白也是一種跨年。<strong>1/1 的福袋</strong>各百貨開賣,童裝福袋常常一開門就排隊。</div>
+      <span class="icon">宿</span>
+      <div class="t-title">住宿 · 三段</div>
+      <ul class="t-list">
+        <li><strong>① 墨田區向島 Airbnb</strong> 12/25–29(4 晚)。朋友前一天就住進去了,<strong>到了直接放行李</strong>;晴空塔走路可到</li>
+        <li><strong>② 輕井澤追分</strong> 12/27(1 晚)。東京房間保留,<strong>大行李留東京</strong>,只帶小包</li>
+        <li><strong>③ 淺草豪景酒店別館六區</strong> 12/29–1/1(3 晚)。淺草寺走路就到,1/1 初詣零通勤</li>
+      </ul>
     </div>
     <div class="tip">
       <span class="icon">交</span>
       <div class="t-title">交通票券</div>
-      <div class="t-body">東京市區用 <strong>Suica / PASMO</strong> 最方便(可綁 iPhone 錢包)。不買 JR PASS:這趟只有輕井澤來回會用到新幹線,<strong>東京↔輕井澤 單程大人約 ¥6,000(指定席)、兒童半價</strong>,來回 2 大 2 小約 ¥36,000,比全國 PASS 划算。<strong>年末指定席要提早劃</strong>(乘車日前一個月 10:00 開賣)。</div>
+      <ul class="t-list">
+        <li>東京市區用 <strong>Suica / PASMO</strong>,可綁 iPhone 錢包</li>
+        <li>新幹線三段:<strong>輕井澤來回</strong>(12/27、12/28)、<strong>越後湯澤 GALA 來回</strong>(12/30)</li>
+        <li><strong>年末指定席要提早劃</strong>:乘車日前一個月 10:00 開賣</li>
+        <li>東京↔輕井澤指定席大人約 ¥6,000、兒童半價;要不要買 JR PASS 見「交通」頁</li>
+      </ul>
     </div>
+    <div class="tip">
+      <span class="icon">天</span>
+      <div class="t-title">天氣與穿著</div>
+      <div class="t-lead">真的會冷,輕井澤和東京差很多</div>
+      <ul class="t-list">
+        <li><strong>東京</strong>:白天 9–11°C、清晨 2–4°C,乾冷有風 → 發熱衣 + 毛衣 + 防風外套</li>
+        <li><strong>輕井澤</strong>:白天 0–3°C、清晨常到 -7°C,地面結冰 → 防水雪衣雪褲 + 防滑雪靴 + 手套帽子</li>
+        <li><strong>富士山包車</strong>那天比東京低 5–8°C,穿輕井澤等級</li>
+        <li>完整清單見「行前準備」頁</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="tips-group"><span>玩雪與包車</span><small>Day 2 · Day 3–4 · Day 6</small></h3>
+  <div class="quick-tips">
+    <div class="tip">
+      <span class="icon">雪</span>
+      <div class="t-title">玩雪 · 兩個雪場</div>
+      <div class="t-lead">5 歲和 8 歲建議先玩雪樂園,想上課再單買兒童課</div>
+      <ul class="t-list">
+        <li><strong>Day 3–4 輕井澤王子</strong>:車站走路就到;<strong>小學生以下纜車免費</strong></li>
+        <li>輕井澤雪樂園(キッズパーク)約 ¥2,300–3,000,含雪橇、魔毯、雪上甜甜圈</li>
+        <li><strong>Day 6 越後湯澤 GALA</strong>:東京駅上越新幹線 71 分,<strong>車站直結雪場</strong>,雪具現場租、玩完泡溫泉</li>
+        <li>GALA 早割一日纜車券 ¥4,800;雪遊びパーク本季要不要錢待確認,南區停止營業</li>
+        <li>票價每年調整,出發前上官網再確認</li>
+      </ul>
+    </div>
+    <div class="tip">
+      <span class="icon">車</span>
+      <div class="t-title">富士山包車 · Day 2</div>
+      <div class="t-lead">已訂,全天</div>
+      <ul class="t-list">
+        <li>冬天富士山<strong>能見度最好</strong>,但山區路面會結冰</li>
+        <li>先跟車行確認:<strong>雪胎或鏈條</strong>、集合時間、回程時間</li>
+        <li>把向島 Airbnb 的地址給包車公司</li>
+        <li>車上備暈車藥,中央道彎多</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="tips-group"><span>年末年始</span><small>12/29 – 1/3</small></h3>
+  <div class="quick-tips">
+    <div class="tip">
+      <span class="icon">年</span>
+      <div class="t-title">店休與人潮</div>
+      <ul class="t-list">
+        <li><strong>12/29–1/3 很多餐廳、小店、診所休息</strong></li>
+        <li>百貨多半 12/31 提早打烊,1/1 休息或延後開門</li>
+        <li><strong>神社寺廟 1/1 擠爆</strong>,帶小孩選清晨去</li>
+        <li>超商全年無休,是年末最可靠的補給</li>
+      </ul>
+    </div>
+    <div class="tip">
+      <span class="icon">初</span>
+      <div class="t-title">跨年與初詣</div>
+      <ul class="t-list">
+        <li>12/31 晚上有<strong>除夜之鐘</strong>,帶小孩不用硬撐到午夜,飯店看 NHK 紅白也算跨年</li>
+        <li>1/1 清晨去淺草寺<strong>初詣</strong>,避開 0–3 點和中午的人潮</li>
+        <li><strong>1/1 福袋</strong>各百貨開賣,童裝福袋一開門就排隊</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 class="tips-group"><span>健康與安全</span><small>藥品 · 生病 · 保險</small></h3>
+  <div class="quick-tips">
     <div class="tip">
       <span class="icon">藥</span>
       <div class="t-title">必備藥品 · 冬季版</div>
-      <div class="t-body">小孩感冒藥、退燒藥、腸胃藥、OK 繃。冬天多帶<strong>護唇膏、乳液、鼻噴生理食鹽水</strong>(日本冬天極乾,小孩容易流鼻血)。<strong>諾羅與流感是日本冬季高峰</strong>,帶口罩與乾洗手,腸胃藥務必備足。</div>
+      <ul class="t-list">
+        <li>小孩感冒藥、退燒藥、腸胃藥、OK 繃</li>
+        <li><strong>護唇膏、乳液、生理食鹽水鼻噴</strong>:日本冬天極乾,小孩容易流鼻血</li>
+        <li><strong>諾羅與流感</strong>是日本冬季高峰:口罩、乾洗手,腸胃藥備足</li>
+      </ul>
     </div>
     <div class="tip">
       <span class="icon">醫</span>
-      <div class="t-title">小孩生病 · 夜間小兒急診</div>
-      <div class="t-body"><strong>年末年始一般診所幾乎全休</strong>,要先查好值班醫院。東京都可打<strong>#7119(救急相談)</strong>或 <strong>#8000(兒童醫療電話諮詢,東京 03-5285-8898)</strong>;輕井澤所在的長野縣小兒夜間是 <strong>#8000(長野 026-235-1818)</strong>。叫救護車一律 <strong>119,免費</strong>。出發前把飯店附近的急患中心先存進手機。</div>
+      <div class="t-title">小孩生病怎麼辦</div>
+      <div class="t-lead">年末年始一般診所幾乎全休,先查好值班醫院</div>
+      <ul class="t-list">
+        <li><strong>119</strong>:叫救護車,免費</li>
+        <li><strong>#7119</strong>:東京救急相談,不知道要不要去急診時打</li>
+        <li><strong>#8000</strong>:兒童醫療電話諮詢(東京 03-5285-8898、長野 026-235-1818)</li>
+        <li>出發前把住處附近的急患中心存進手機</li>
+      </ul>
     </div>
     <div class="tip">
       <span class="icon">譯</span>
       <div class="t-title">中文醫療專線</div>
-      <div class="t-body"><strong>AMDA 國際醫療情報中心 <a href="tel:+81362339266">03-6233-9266</a></strong>:平日 10:00-16:00,有中文。<strong>東京都醫療機関案內「ひまわり」外語服務 <a href="tel:+81352858181">03-5285-8181</a></strong>:每天 9:00-20:00,可用中文找看診醫院。實務上最順:<strong>先用翻譯 App 把症狀、過敏史、吃過的藥寫成日文再出門</strong>。</div>
+      <ul class="t-list">
+        <li><strong>AMDA 國際醫療情報中心</strong> <a href="tel:+81362339266">03-6233-9266</a>:平日 10:00–16:00,有中文</li>
+        <li><strong>東京都「ひまわり」</strong> <a href="tel:+81352858181">03-5285-8181</a>:每天 9:00–20:00,可用中文找醫院</li>
+        <li>先用翻譯 App 把<strong>症狀、過敏史、吃過的藥</strong>寫成日文再出門</li>
+      </ul>
+    </div>
+    <div class="tip">
+      <span class="icon">保</span>
+      <div class="t-title">旅遊不便險</div>
+      <div class="t-lead">尚未投保,出發前要買</div>
+      <ul class="t-list">
+        <li>2 大 2 小都要保</li>
+        <li>涵蓋班機延誤、行李遺失、海外突發疾病與意外醫療</li>
+        <li><strong>確認有沒有涵蓋滑雪、雪橇</strong>,有些保單要加保</li>
+      </ul>
     </div>
     <div class="tip">
       <span class="icon">網</span>
       <div class="t-title">網路與電源</div>
-      <div class="t-body">eSIM 或 WiFi 機帶兩台分流。日本插座 A 型 110V,iPhone / iPad 直接插。<strong>冬天行動電源耗得快</strong>(低溫掉電),每人一顆比較保險,順便帶暖暖包貼在手機上。</div>
-    </div>
-    <div class="tip">
-      <span class="icon">待</span>
-      <div class="t-title">待辦 · 旅遊不便險</div>
-      <div class="t-body"><strong>尚未投保,出發前要記得買。</strong>2 大 2 小都要保,建議涵蓋班機延誤 / 行李遺失 / 海外突發疾病與意外醫療。<strong>玩雪有受傷風險</strong>,確認保單是否涵蓋滑雪、雪橇等活動(部分保單把滑雪列為除外或需加保)。</div>
+      <ul class="t-list">
+        <li>eSIM 或 WiFi 機,兩台分流</li>
+        <li>日本插座 A 型 110V,iPhone / iPad 直接插</li>
+        <li><strong>低溫掉電快</strong>:行動電源每人一顆,暖暖包可以貼在手機上</li>
+      </ul>
     </div>
   </div>
 </section>
@@ -2033,13 +2143,14 @@
   </div>
 
   <div class="places-intro">
-    景點、美食、店家都在這一頁,資料來自 Google 試算表的地點庫。可以搜尋名稱、地區、特色,用分類篩選,或切成<strong>地圖模式</strong>看分布。選<strong>「還沒排」</strong>就是還沒排進任何一天的口袋名單,標<strong>「新」</strong>的是最近新增的地點。<br>
+    景點、美食、店家都在這一頁,資料來自 Google 試算表的地點庫。可以搜尋名稱、地區、特色,用分類或<strong>區域</strong>篩選(清單會依區域分組),或切成<strong>地圖模式</strong>看分布。選<strong>「還沒排」</strong>就是還沒排進任何一天的口袋名單,標<strong>「新」</strong>的是最近新增的地點。<br>
     想做成手機可導航的地圖,按下面「匯出 CSV」,到 <a href="https://www.google.com/maps/d/" target="_blank" rel="noopener">Google 我的地圖</a>「建立新地圖 → 匯入」上傳,選<strong>緯度/經度</strong>當位置、<strong>名稱</strong>當標題。
   </div>
 
   <div class="places-search">
     <input type="text" id="places-q" placeholder="搜尋名稱、地區、特色…例如:咖啡、淺草、溫泉">
     <div class="places-filters" id="places-filters"></div>
+    <div class="places-regions" id="places-regions" aria-label="依區域篩選"></div>
   </div>
 
   <div class="places-toolbar">
@@ -2541,6 +2652,28 @@
     const CATS = [['all','全部'], ['pocket','還沒排'], ['spot','景點'], ['food','餐廳'], ['cafe','咖啡'], ['bread','麵包甜點'],
       ['izakaya','居酒屋・屋台'], ['shop','選物・購物'], ['kids','玩具・童裝'], ['market','市場']];
     const CAT_LABEL = Object.fromEntries(CATS);
+    // 區域:試算表有「區域」欄就用它,沒有就從「地區」和名稱判斷
+    const REGIONS = [
+      ['淺草・晴空塔', /淺草|浅草|晴空塔|押上|向島|墨田|隅田/],
+      ['上野・谷根千', /上野|御徒町|谷根千|根津|谷中|阿美橫|アメ横/],
+      ['東京駅・銀座', /東京駅|丸之內|丸の内|銀座|日本橋|有樂町|有楽町/],
+      ['六本木・芝公園', /六本木|芝公園|東京鐵塔|東京タワー|麻布|赤坂/],
+      ['原宿・表參道', /原宿|表參道|表参道|神宮前|明治神宮|青山|竹下/],
+      ['澀谷・中目黑', /澀谷|渋谷|中目黒|中目黑|代官山|惠比壽|恵比寿/],
+      ['新宿', /新宿/],
+      ['豐洲・台場', /豐洲|豊洲|台場/],
+      ['富士山・河口湖', /河口湖|富士|忍野/],
+      ['輕井澤', /輕井澤|軽井沢|追分/],
+      ['越後湯澤', /湯澤|湯沢|GALA/i]
+    ];
+    const REGION_ORDER = REGIONS.map(r => r[0]).concat(['其他']);
+    const regionOf = (o) => {
+      const own = (o['區域'] || '').trim();
+      if (own) return own;
+      const text = (o['地區'] || '') + ' ' + (o['名稱'] || '');
+      const hit = REGIONS.find(r => r[1].test(o['地區'] || '')) || REGIONS.find(r => r[1].test(text));
+      return hit ? hit[0] : '其他';
+    };
     const CAT_COLOR = {cafe:'#8a6427', bread:'#96702c', food:'#c1432b', izakaya:'#6f4a8a', kids:'#c94f7c', shop:'#2d4a7c', market:'#5a6b3a', spot:'#0f7b6c'};
     let lastSeen = 0;
     try { lastSeen = parseInt(localStorage.getItem(SEEN_KEY) || '0', 10); localStorage.setItem(SEEN_KEY, String(Date.now())); } catch(e) {}
@@ -2550,7 +2683,7 @@
       const added = parseDate(o['新增日期']);
       return {
         n: o['名稱'], c: p.kind === 'spot' ? 'spot' : (PLACE_CAT[o['類型']] || (p.kind === 'food' ? 'food' : 'shop')),
-        type: o['類型'] || '', area: o['地區'] || '', hours: o['營業時間'] || '',
+        type: o['類型'] || '', area: o['地區'] || '', region: regionOf(o), hours: o['營業時間'] || '',
         day: refs.length ? refs.map(n => 'Day ' + n).join(' · ') : (o['適合哪天'] ? '建議 ' + o['適合哪天'] : '還沒排'),
         scheduled: refs.length > 0, note: o['說明'] || '', addr: o['地址'] || '', map: o['地圖搜尋'] || o['名稱'],
         lat: p.ll ? p.ll[0] : null, lng: p.ll ? p.ll[1] : null, link: o['參考連結'] || '',
@@ -2561,6 +2694,7 @@
     const gridEl = document.getElementById('places-grid');
     const qEl = document.getElementById('places-q');
     const filtersEl = document.getElementById('places-filters');
+    const regionsEl = document.getElementById('places-regions');
     const countEl = document.getElementById('places-count');
     const mapWrapEl = document.getElementById('places-map-wrap');
     const csvBtn = document.getElementById('places-csv');
@@ -2568,11 +2702,20 @@
     const locateBtn = document.getElementById('places-locate');
     const sortBtn = document.getElementById('places-sort');
     const geoMsgEl = document.getElementById('places-geo-msg');
-    let activeCat = 'all', mode = 'list', placesMap = null, markerLayer = null;
+    let activeCat = 'all', activeRegion = 'all', mode = 'list', placesMap = null, markerLayer = null;
     let userPos = null, watchId = null, sortByDist = false, userMarker = null, userCircle = null;
 
     filtersEl.innerHTML = CATS.map(([id, label]) =>
       '<button type="button" class="filter-chip' + (id === 'all' ? ' is-active' : '') + '" data-cat="' + id + '">' + label + '</button>').join('');
+
+    const regionCount = {};
+    PLACES.forEach(p => { regionCount[p.region] = (regionCount[p.region] || 0) + 1; });
+    const regionRank = r => { const i = REGION_ORDER.indexOf(r); return i < 0 ? REGION_ORDER.length - 1 : i; };
+    const regionList = Object.keys(regionCount).sort((a, b) => regionRank(a) - regionRank(b) || a.localeCompare(b));
+    regionsEl.innerHTML = '<span class="regions-label">區域</span>' +
+      [['all', '全部區域']].concat(regionList.map(r => [r, r])).map(([id, label]) =>
+        '<button type="button" class="filter-chip region-chip' + (id === 'all' ? ' is-active' : '') + '" data-region="' + esc(id) + '">' + esc(label) +
+        (id === 'all' ? '' : '<small>' + regionCount[id] + '</small>') + '</button>').join('');
 
     function distMeters(aLat, aLng, bLat, bLng){
       const R = 6371000, r = d => d * Math.PI / 180;
@@ -2586,14 +2729,26 @@
       const q = qEl.value.trim().toLowerCase();
       const list = PLACES.filter(p => {
         if (activeCat === 'pocket' ? p.scheduled : (activeCat !== 'all' && p.c !== activeCat)) return false;
-        return !q || (p.n + ' ' + p.area + ' ' + p.note + ' ' + p.day + ' ' + p.addr + ' ' + p.type).toLowerCase().includes(q);
+        if (activeRegion !== 'all' && p.region !== activeRegion) return false;
+        return !q || (p.n + ' ' + p.area + ' ' + p.region + ' ' + p.note + ' ' + p.day + ' ' + p.addr + ' ' + p.type).toLowerCase().includes(q);
       });
       if (sortByDist && userPos) return list.slice().sort((a, b) => { const da = distTo(a), db = distTo(b); return da == null ? 1 : (db == null ? -1 : da - db); });
       return list;
     }
     function renderList(list){
       if (!list.length) { gridEl.innerHTML = '<div class="places-empty">找不到符合的地點,換個關鍵字試試。</div>'; return; }
-      gridEl.innerHTML = list.map(p =>
+      // 依距離排序時不分組;其他時候依區域分組,每組一個標題
+      if (!(sortByDist && userPos)) {
+        const groups = {};
+        list.forEach(p => { (groups[p.region] = groups[p.region] || []).push(p); });
+        gridEl.innerHTML = Object.keys(groups).sort((a, b) => regionRank(a) - regionRank(b) || a.localeCompare(b)).map(r =>
+          '<h3 class="places-group-head">' + esc(r) + '<small>' + groups[r].length + ' 個</small></h3>' + groups[r].map(cardHTML).join('')).join('');
+        return;
+      }
+      gridEl.innerHTML = list.map(cardHTML).join('');
+    }
+    function cardHTML(p){
+      return (
         '<div class="place-card">' +
           '<div class="place-top"><span class="place-name">' + esc(p.n) + '</span>' +
             '<span class="place-cat c-' + p.c + '">' + esc(p.type || CAT_LABEL[p.c]) + '</span>' + (p.isNew ? '<span class="place-new">新</span>' : '') + '</div>' +
@@ -2604,7 +2759,7 @@
           (p.note ? '<div class="place-note">' + md(p.note) + '</div>' : '') +
           '<a class="place-map" href="' + gmap(p.map) + '" target="_blank" rel="noopener">在 Google 地圖開啟 →</a>' +
           (p.link ? ' <a class="place-map" href="' + esc(p.link) + '" target="_blank" rel="noopener">參考連結 →</a>' : '') +
-        '</div>').join('');
+        '</div>');
     }
     function ensureMap(){
       if (placesMap || typeof L === 'undefined') return;
@@ -2634,7 +2789,7 @@
     }
     function render(){
       const list = matched();
-      const filtered = qEl.value.trim() || activeCat !== 'all';
+      const filtered = qEl.value.trim() || activeCat !== 'all' || activeRegion !== 'all';
       countEl.textContent = '共 ' + list.length + ' 個' + (filtered ? '(已篩選,總共 ' + PLACES.length + ' 個)' : '');
       if (mode === 'list') renderList(list); else renderMap(list);
     }
@@ -2682,8 +2837,8 @@
     });
     sortBtn.addEventListener('click', () => { sortByDist = !sortByDist; sortBtn.classList.toggle('is-active', sortByDist); render(); });
     csvBtn.addEventListener('click', () => {
-      const head = ['名稱','分類','地區','地址','緯度','經度','營業時間','排定','備註'];
-      const rows = PLACES.map(p => [p.n, p.type || CAT_LABEL[p.c], p.area, p.addr, p.lat == null ? '' : p.lat, p.lng == null ? '' : p.lng, p.hours, p.day, p.note]);
+      const head = ['名稱','分類','區域','地區','地址','緯度','經度','營業時間','排定','備註'];
+      const rows = PLACES.map(p => [p.n, p.type || CAT_LABEL[p.c], p.region, p.area, p.addr, p.lat == null ? '' : p.lat, p.lng == null ? '' : p.lng, p.hours, p.day, p.note]);
       const csv = [head].concat(rows).map(r => r.map(v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
       const url = URL.createObjectURL(new Blob(['﻿' + csv], {type: 'text/csv;charset=utf-8;'}));
       const a = document.createElement('a'); a.href = url; a.download = 'tokyo-2026-places.csv';
@@ -2694,6 +2849,12 @@
       const chip = e.target.closest('.filter-chip'); if (!chip) return;
       activeCat = chip.dataset.cat;
       filtersEl.querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('is-active', c === chip));
+      render();
+    });
+    regionsEl.addEventListener('click', e => {
+      const chip = e.target.closest('.region-chip'); if (!chip) return;
+      activeRegion = chip.dataset.region;
+      regionsEl.querySelectorAll('.region-chip').forEach(c => c.classList.toggle('is-active', c === chip));
       render();
     });
     modeBtns.forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));

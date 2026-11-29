@@ -476,3 +476,17 @@ html[data-theme="glass"] .packing-intro strong{color:var(--g-label)}
 /* 天數分頁的小字不要斷行 */
 html[data-theme="glass"] .tab-btn{min-width:74px;flex:0 0 auto}
 html[data-theme="glass"] .tab-btn .tab-label{white-space:nowrap}
+
+/* 行前重點:分組標題與條列 */
+html[data-theme="glass"] .tips-group{font-family:var(--g-font);font-size:22px;font-weight:700;color:var(--g-label);border-bottom:none;margin:6px 4px 12px;padding-bottom:0}
+html[data-theme="glass"] .tips-group small{color:var(--g-label-3);font-size:13px}
+html[data-theme="glass"] .tip .t-lead{color:var(--g-tint);font-size:13.5px;font-weight:600}
+html[data-theme="glass"] .tip .t-list li{font-size:14px;line-height:1.6;color:var(--g-label-2);padding-left:16px}
+html[data-theme="glass"] .tip .t-list li::before{background:var(--g-tint);opacity:1;width:6px;height:6px;top:.62em}
+html[data-theme="glass"] .tip .t-list strong{color:var(--g-label)}
+
+/* 口袋名單:區域篩選與分組標題 */
+html[data-theme="glass"] .regions-label{color:var(--g-label-3);font-weight:600}
+html[data-theme="glass"] .places-group-head{font-family:var(--g-font);font-size:20px;font-weight:700;color:var(--g-label);border-bottom:none;margin:20px 4px 0;padding-bottom:0}
+html[data-theme="glass"] .places-group-head:first-child{margin-top:0}
+html[data-theme="glass"] .places-group-head small{color:var(--g-label-3);font-size:13px}
