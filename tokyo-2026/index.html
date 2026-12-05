@@ -1647,6 +1647,25 @@
   .pack-item.is-saving{opacity:.55}
   .pack-note{display:block;font-size:12px;color:var(--muted);margin-top:2px}
   .pack-owner{margin-left:auto;padding:1px 8px;border-radius:999px;background:#ece6da;font-size:11px;color:var(--muted);white-space:nowrap}
+  .pack-item{flex-wrap:wrap}
+  .pack-item label{min-width:0}
+  .pack-badge{margin-left:auto;padding:1px 8px;border-radius:999px;font-size:11px;white-space:nowrap;align-self:flex-start;margin-top:2px}
+  .pack-badge.is-doing{background:#fbe3de;color:var(--vermillion);font-weight:600}
+  .pack-owner{align-self:flex-start;margin-top:2px}
+  .pack-more{flex:none;background:none;border:none;color:var(--muted);font-size:18px;line-height:1;padding:0 4px;cursor:pointer;align-self:flex-start}
+  .pack-more:disabled{opacity:.3}
+  .pack-actions{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;padding:6px 0 2px 26px}
+  .pack-actions button{font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+  .pack-actions button.is-danger{color:var(--vermillion);border-color:rgba(193,67,43,.35)}
+  .packing-tools{margin:0 0 18px}
+  .packing-tools .packing-add{margin-bottom:0;padding:12px 14px}
+  .packing-tools .packing-add input[type="text"]{min-width:140px}
+  .packing-who{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:13px}
+  .pw-label{color:var(--ink-soft);font-weight:600}
+  .pw-btn{padding:5px 14px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;font-size:13px}
+  .pw-btn.is-active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .pw-hint{font-size:12px;color:var(--muted)}
+  .packing-msg.is-ok{background:#e3f1e5;color:#2e7d43}
 
   /* ===== 外觀切換 ===== */
   .theme-switch{display:inline-flex;align-items:center;gap:6px;margin-top:16px;font-size:12px;color:var(--muted)}
@@ -2203,6 +2222,7 @@
     <span class="count" id="packing-count">0 / 0</span>
     <div class="bar"><div class="bar-fill" id="packing-bar" style="width:0%"></div></div>
   </div>
+  <div class="packing-tools" id="packing-tools"></div>
   <div class="packing-msg" id="packing-msg" hidden></div>
 
 
@@ -2240,6 +2260,8 @@
   const PACKING_WRITE_URL = 'https://script.google.com/macros/s/AKfycbzUqUWX8kR24z-W8eU8X48X7fNIKnUeheqynMkJVv9amUDohX4pxhGzKOOETajXBKc/exec';
   const PASS_KEY = 'tokyo2026_packing_pass';
   const PENDING_KEY = 'tokyo2026_packing_pending';
+  const PENDING_ADD_KEY = 'tokyo2026_packing_pending_add';
+  const WHO_KEY = 'tokyo2026_packing_who';
   const TRIP_START = '2026/12/25';
   const JP_AIRPORTS = {NRT:[35.7732,140.3872]}; // 只放查證過的座標
   const JP_AIRPORT_CODES = ['NRT','HND','KIX','ITM','NGO','FUK','CTS','OKA','KMJ','OIT','KOJ','SDJ','HIJ'];
@@ -2489,9 +2511,12 @@
     });
 
     // 行前準備
-    const packing = (S['行前準備'] || []).filter(o => o['項目']).map(o => ({
-      row: o._row, category: o['分類'] || '其他', text: o['項目'], note: o['說明'] || '', owner: o['負責人'] || '', checked: isTrue(o['完成'])
-    }));
+    // 狀態:已刪除 > 完成打勾(已準備) > 處理中 > 未開始。「完成」欄和「狀態」欄不一致時,以「完成」為準
+    const packing = (S['行前準備'] || []).filter(o => o['項目']).map(o => {
+      const raw = String(o['狀態'] || '').trim(), checked = isTrue(o['完成']);
+      const status = raw === '已刪除' ? '已刪除' : (checked ? '已準備' : (raw === '處理中' ? '處理中' : '未開始'));
+      return {row: o._row, category: o['分類'] || '其他', text: o['項目'], note: o['說明'] || '', owner: o['負責人'] || '', status};
+    });
 
     return {days, places, packing, issues};
   }
@@ -2933,68 +2958,176 @@
   function saveJSON(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e) {} }
   function renderPacking(model){
     const ICON = {'玩雪裝備':'雪','保暖衣物':'衣','證件與金錢':'證','電子產品':'電','藥品與盥洗':'藥','5 歲男孩':'男','8 歲女孩':'女','兩小孩共用':'童','其他':'他','出發前要辦':'辦'};
-    const items = model.packing, groupsEl = document.getElementById('packing-groups');
+    const WHO = ['我', '老婆'];
+    const all = model.packing, groupsEl = document.getElementById('packing-groups');
+    const toolsEl = document.getElementById('packing-tools');
     const writable = !!PACKING_WRITE_URL;
-    if (writable) document.getElementById('packing-howto').innerHTML = '<strong>可以直接在這裡勾選</strong>(第一次會要你輸入通關密碼),會同步寫回試算表';
+    if (writable) document.getElementById('packing-howto').innerHTML = '<strong>可以直接在這裡勾選、認領、刪除和新增</strong>(第一次會要你輸入通關密碼),會同步寫回試算表';
+    let who = ''; try { who = localStorage.getItem(WHO_KEY) || ''; } catch(e) {}
+    if (!WHO.includes(who)) who = '';
+    let openIdx = -1;
 
-    // 剛勾完、試算表發布的資料還沒更新(最多約 5 分鐘)時,先用這支手機記住的狀態
-    const pending = loadJSON(PENDING_KEY), now = Date.now();
-    items.forEach(it => {
+    // 剛改完、試算表發布的資料還沒更新(最多約 5 分鐘)時,先用這支手機記住的狀態
+    const now = Date.now(), FRESH = 15 * 60000;
+    const pending = loadJSON(PENDING_KEY);
+    all.forEach(it => {
       const p = pending[it.text];
       if (!p) return;
-      if (p.checked === it.checked || now - p.ts > 15 * 60000) delete pending[it.text];
-      else it.checked = p.checked;
+      const want = p.status || (p.checked ? '已準備' : '未開始');   // 舊版只記 checked
+      if (it.status === want || now - p.ts > FRESH) { delete pending[it.text]; return; }
+      it.status = want; if (p.owner) it.owner = p.owner;
     });
     saveJSON(PENDING_KEY, pending);
+    let adds = []; try { adds = JSON.parse(localStorage.getItem(PENDING_ADD_KEY) || '[]') || []; } catch(e) {}
+    adds = adds.filter(a => a && a.text && now - a.ts < FRESH && !all.some(it => it.text === a.text));
+    try { localStorage.setItem(PENDING_ADD_KEY, JSON.stringify(adds)); } catch(e) {}
+    adds.forEach(a => all.push({row: null, category: a.category, text: a.text, note: a.note || '', owner: '', status: '未開始'}));
+
+    function msg(text, ok){
+      const el = document.getElementById('packing-msg');
+      el.textContent = text || ''; el.hidden = !text; el.classList.toggle('is-ok', !!ok);
+    }
+    function getPass(){
+      let pass = ''; try { pass = localStorage.getItem(PASS_KEY) || ''; } catch(e) {}
+      if (!pass) pass = (window.prompt('請輸入行前準備的通關密碼(只要輸入一次,這支手機會記住)') || '').trim();
+      return pass;
+    }
+    function needWho(){
+      if (who) return false;
+      msg('先在上面選「我是誰」,才知道是誰在處理。');
+      toolsEl.scrollIntoView({behavior: 'smooth', block: 'center'});
+      return true;
+    }
+    function send(body){
+      const pass = getPass();
+      if (!pass) return Promise.resolve({ok: false, error: 'no_pass'});
+      return fetch(PACKING_WRITE_URL, {method: 'POST', body: JSON.stringify(Object.assign({pass}, body))})
+        .then(r => r.json())
+        .then(res => {
+          if (res.ok) { try { localStorage.setItem(PASS_KEY, pass); } catch(e) {} }
+          else if (res.error === 'wrong_pass') { try { localStorage.removeItem(PASS_KEY); } catch(e) {} }
+          return res;
+        })
+        .catch(() => ({ok: false, error: 'network'}));
+    }
+    function errText(res){
+      const e = res && res.error;
+      if (e === 'no_pass') return '';
+      if (e === 'wrong_pass') return '通關密碼不對,沒有寫入。再試一次會重新問密碼。';
+      if (e === 'item_not_found' || e === 'ambiguous_item') return '試算表裡找不到這個項目(可能剛被改名或刪除),請重新整理頁面。';
+      if (e === 'duplicate_item') return '試算表裡已經有同名的項目了。';
+      if (e === 'bad_request' || e === 'bad_who') return '試算表的 Apps Script 還是舊版,不支援這個功能。請照 docs/apps-script/README.md 更新部署。';
+      if (e === 'network') return '連不到試算表,沒有寫入。請確認網路後再試一次。';
+      return '寫入失敗(' + (e || '未知原因') + '),請稍後再試,或直接在試算表修改。';
+    }
+
+    // 改狀態(勾選、認領、改回未開始、刪除都走這裡)
+    function changeStatus(it, status){
+      if (!writable || it.saving || needWho()) { paint(); return; }
+      if (status === '已刪除' && !window.confirm('要刪除「' + it.text + '」嗎?\n(只是隱藏起來,到試算表把「狀態」改回來就能復原)')) return;
+      const before = {status: it.status, owner: it.owner};
+      it.status = status; if (status === '處理中' || (status === '已準備' && !it.owner)) it.owner = who;
+      it.saving = true; openIdx = -1; paint(); msg('');
+      const pend = loadJSON(PENDING_KEY); pend[it.text] = {status, owner: it.owner, ts: Date.now()}; saveJSON(PENDING_KEY, pend);
+      const body = {action: 'status', item: it.text, row: it.row, status, who};
+      if (status === '已準備' || status === '未開始') body.checked = status === '已準備';   // 舊版 Apps Script 也看得懂勾選
+      send(body).then(res => {
+        it.saving = false;
+        if (res.ok) { if (res.owner != null) it.owner = res.owner; paint(); return; }
+        it.status = before.status; it.owner = before.owner;
+        const p2 = loadJSON(PENDING_KEY); delete p2[it.text]; saveJSON(PENDING_KEY, p2);
+        paint(); msg(errText(res));
+      });
+    }
 
     function paint(){
+      const items = all.filter(it => it.status !== '已刪除');
       const cats = []; items.forEach(it => { if (!cats.includes(it.category)) cats.push(it.category); });
       let done = 0;
+      // 我是誰 + 新增
+      if (writable) {
+        const catOpts = cats.slice(); if (!catOpts.includes('其他')) catOpts.push('其他');
+        const keepCat = (toolsEl.querySelector('#pk-new-cat') || {}).value;
+        const keepText = (toolsEl.querySelector('#pk-new-text') || {}).value || '';
+        const keepNote = (toolsEl.querySelector('#pk-new-note') || {}).value || '';
+        toolsEl.innerHTML =
+          '<div class="packing-who"><span class="pw-label">我是</span>' +
+            WHO.map(w => '<button type="button" class="pw-btn' + (w === who ? ' is-active' : '') + '" data-who="' + esc(w) + '">' + esc(w) + '</button>').join('') +
+            '<span class="pw-hint">' + (who ? '這支手機會記住' : '先選一下,才知道是誰在處理') + '</span></div>' +
+          '<form class="packing-add" id="pk-new">' +
+            '<select id="pk-new-cat" aria-label="分類">' + catOpts.map(c => '<option' + (c === keepCat ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select>' +
+            '<input type="text" id="pk-new-text" maxlength="100" placeholder="新增項目,例如:租借推車" value="' + esc(keepText) + '">' +
+            '<input type="text" id="pk-new-note" maxlength="300" placeholder="說明(可不填)" value="' + esc(keepNote) + '">' +
+            '<button type="submit">+ 新增</button>' +
+          '</form>';
+      }
       groupsEl.innerHTML = cats.map(cat => {
-        const list = items.filter(it => it.category === cat), c = list.filter(it => it.checked).length;
+        const list = items.filter(it => it.category === cat), c = list.filter(it => it.status === '已準備').length;
         done += c;
         return '<div class="pack-group"><div class="pack-group-head"><span class="icon">' + esc(ICON[cat] || '項') + '</span><h4>' + esc(cat) + '</h4><span class="g-count">' + c + '/' + list.length + '</span></div>' +
           '<ul class="pack-list">' + list.map(it => {
-            const id = 'pk-' + items.indexOf(it);
-            return '<li class="pack-item' + (it.checked ? ' is-checked' : '') + (it.saving ? ' is-saving' : '') + '"><input type="checkbox" id="' + id + '" data-idx="' + items.indexOf(it) + '"' +
-              (writable && !it.saving ? '' : ' disabled') + (it.checked ? ' checked' : '') + '>' +
+            const idx = all.indexOf(it), id = 'pk-' + idx, checked = it.status === '已準備';
+            const badge = it.status === '處理中'
+              ? '<span class="pack-badge is-doing">處理中' + (it.owner ? ' · ' + esc(it.owner) : '') + '</span>'
+              : (it.owner ? '<span class="pack-owner">' + esc(it.owner) + '</span>' : '');
+            const acts = idx === openIdx ? '<div class="pack-actions">' +
+                (it.status !== '處理中' || it.owner !== who ? '<button type="button" data-act="處理中" data-idx="' + idx + '">✋ 我來處理</button>' : '') +
+                (it.status !== '已準備' ? '<button type="button" data-act="已準備" data-idx="' + idx + '">✓ 已準備</button>' : '') +
+                (it.status !== '未開始' ? '<button type="button" data-act="未開始" data-idx="' + idx + '">↺ 改回未開始</button>' : '') +
+                '<button type="button" class="is-danger" data-act="已刪除" data-idx="' + idx + '">刪除</button>' +
+              '</div>' : '';
+            return '<li class="pack-item' + (checked ? ' is-checked' : '') + (it.status === '處理中' ? ' is-doing' : '') + (it.saving ? ' is-saving' : '') + '">' +
+              '<input type="checkbox" id="' + id + '" data-idx="' + idx + '"' + (writable && !it.saving ? '' : ' disabled') + (checked ? ' checked' : '') + '>' +
               '<label for="' + id + '">' + esc(it.text) + (it.note ? '<span class="pack-note">' + esc(it.note) + '</span>' : '') + '</label>' +
-              (it.owner ? '<span class="pack-owner">' + esc(it.owner) + '</span>' : '') + '</li>';
+              badge +
+              (writable ? '<button type="button" class="pack-more" data-more="' + idx + '" aria-label="更多動作"' + (it.saving ? ' disabled' : '') + '>⋯</button>' : '') +
+              acts + '</li>';
           }).join('') + '</ul></div>';
       }).join('') || '<div class="packing-empty">試算表的「行前準備」還沒有項目。</div>';
       document.getElementById('packing-count').textContent = done + ' / ' + items.length;
       document.getElementById('packing-bar').style.width = items.length ? Math.round(done / items.length * 100) + '%' : '0%';
     }
-    function msg(text){
-      const el = document.getElementById('packing-msg');
-      el.textContent = text || ''; el.hidden = !text;
-    }
 
     groupsEl.addEventListener('change', e => {
       const box = e.target.closest('input[data-idx]');
       if (!box || !writable) return;
-      const it = items[+box.dataset.idx], want = box.checked;
-      let pass = ''; try { pass = localStorage.getItem(PASS_KEY) || ''; } catch(e) {}
-      if (!pass) {
-        pass = (window.prompt('請輸入行前準備的通關密碼(只要輸入一次,這支手機會記住)') || '').trim();
-        if (!pass) { box.checked = !want; return; }
-      }
-      it.checked = want; it.saving = true; paint(); msg('');
-      const pend = loadJSON(PENDING_KEY); pend[it.text] = {checked: want, ts: Date.now()}; saveJSON(PENDING_KEY, pend);
-      const fail = text => {
-        it.checked = !want; it.saving = false;
-        const p2 = loadJSON(PENDING_KEY); delete p2[it.text]; saveJSON(PENDING_KEY, p2);
-        paint(); msg(text);
-      };
-      fetch(PACKING_WRITE_URL, {method: 'POST', body: JSON.stringify({pass, item: it.text, row: it.row, checked: want})})
-        .then(r => r.json())
-        .then(res => {
-          if (res.ok) { try { localStorage.setItem(PASS_KEY, pass); } catch(e) {} it.saving = false; paint(); return; }
-          if (res.error === 'wrong_pass') { try { localStorage.removeItem(PASS_KEY); } catch(e) {} fail('通關密碼不對,沒有寫入。再勾一次會重新問密碼。'); }
-          else if (res.error === 'item_not_found' || res.error === 'ambiguous_item') fail('試算表裡找不到這個項目(可能剛被改名或刪除),請重新整理頁面。');
-          else fail('寫入失敗(' + (res.error || '未知原因') + '),請稍後再試,或直接在試算表勾選。');
-        })
-        .catch(() => fail('連不到試算表,沒有寫入。請確認網路後再試一次。'));
+      changeStatus(all[+box.dataset.idx], box.checked ? '已準備' : '未開始');
+    });
+    groupsEl.addEventListener('click', e => {
+      const more = e.target.closest('[data-more]');
+      if (more) { openIdx = openIdx === +more.dataset.more ? -1 : +more.dataset.more; paint(); return; }
+      const act = e.target.closest('[data-act]');
+      if (act) changeStatus(all[+act.dataset.idx], act.dataset.act);
+    });
+    toolsEl.addEventListener('click', e => {
+      const b = e.target.closest('[data-who]'); if (!b) return;
+      who = b.dataset.who; try { localStorage.setItem(WHO_KEY, who); } catch(e2) {}
+      msg(''); paint();
+    });
+    toolsEl.addEventListener('submit', e => {
+      e.preventDefault();
+      if (needWho()) return;
+      const cat = toolsEl.querySelector('#pk-new-cat').value || '其他';
+      const textEl = toolsEl.querySelector('#pk-new-text'), noteEl = toolsEl.querySelector('#pk-new-note');
+      const text = textEl.value.trim(), note = noteEl.value.trim();
+      if (!text) { textEl.focus(); return; }
+      if (all.some(it => it.text === text && it.status !== '已刪除')) { msg('清單裡已經有「' + text + '」了。'); return; }
+      const it = {row: null, category: cat, text, note, owner: '', status: '未開始', saving: true};
+      all.push(it); textEl.value = ''; noteEl.value = ''; paint(); msg('');
+      send({action: 'add', category: cat, item: text, note, who}).then(res => {
+        it.saving = false;
+        if (res.ok) {
+          it.row = res.row || null;
+          let list = []; try { list = JSON.parse(localStorage.getItem(PENDING_ADD_KEY) || '[]') || []; } catch(e2) {}
+          list.push({category: cat, text, note, ts: Date.now()});
+          try { localStorage.setItem(PENDING_ADD_KEY, JSON.stringify(list)); } catch(e2) {}
+          paint(); msg('已新增「' + text + '」,已寫進試算表。', true); return;
+        }
+        all.splice(all.indexOf(it), 1);
+        paint();
+        const keep = toolsEl.querySelector('#pk-new-text'); if (keep && !keep.value) keep.value = text;
+        msg(errText(res));
+      });
     });
     paint();
   }

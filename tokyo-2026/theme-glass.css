@@ -498,3 +498,22 @@ html[data-theme="glass"] .place-hit .hit-label{border-color:var(--g-border);colo
 @media (prefers-color-scheme: dark){
   html[data-theme="glass"] mark.search-hit{background:rgba(255,214,10,.32)}
 }
+
+/* 行前準備:我是誰、新增、狀態與動作 */
+html[data-theme="glass"] .packing-tools .packing-add{border-radius:var(--g-radius);border:1px solid var(--g-border);background:var(--g-fill);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);box-shadow:var(--g-shadow)}
+html[data-theme="glass"] .packing-add input[type="text"],
+html[data-theme="glass"] .packing-add select{border-radius:10px;border:1px solid var(--g-border);background:var(--g-fill-strong);color:var(--g-label);font-size:16px}
+html[data-theme="glass"] .packing-add button{border-radius:999px;background:var(--g-tint);color:#fff;font-family:var(--g-font);font-weight:700}
+html[data-theme="glass"] .pw-label{color:var(--g-label-2)}
+html[data-theme="glass"] .pw-btn{border:1px solid var(--g-border);background:var(--g-fill);color:var(--g-label);font-weight:600}
+html[data-theme="glass"] .pw-btn.is-active{background:var(--g-tint);color:#fff;border-color:transparent}
+html[data-theme="glass"] .pw-hint{color:var(--g-label-3)}
+html[data-theme="glass"] .pack-badge.is-doing{background:rgba(255,149,0,.16);color:#c76a00}
+html[data-theme="glass"] .pack-more{color:var(--g-label-3)}
+html[data-theme="glass"] .pack-actions button{border:1px solid var(--g-border);background:var(--g-fill-strong);color:var(--g-label);font-weight:600}
+html[data-theme="glass"] .pack-actions button.is-danger{color:#ff3b30}
+html[data-theme="glass"] .packing-msg.is-ok{background:rgba(52,199,89,.16);color:#1f8a3b}
+@media (prefers-color-scheme: dark){
+  html[data-theme="glass"] .pack-badge.is-doing{background:rgba(255,159,10,.2);color:#ffb340}
+  html[data-theme="glass"] .packing-msg.is-ok{color:#30d158}
+}
