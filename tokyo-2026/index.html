@@ -1158,6 +1158,10 @@
     margin:18px 0 0;padding-bottom:6px;border-bottom:1px solid var(--line);
   }
   .places-group-head:first-child{margin-top:0}
+  mark.search-hit{background:rgba(193,67,43,.2);color:inherit;border-radius:2px;padding:0 1px}
+  .place-hit{font-size:12px;color:var(--muted);margin:6px 0 2px;line-height:1.5}
+  .place-hit .hit-label{display:inline-block;font-size:10.5px;border:1px solid var(--line);border-radius:99px;padding:0 6px;margin-right:5px}
+  .place-hit .sep{margin:0 6px;opacity:.5}
   .places-group-head small{font-family:'Noto Sans TC', sans-serif;font-size:12px;font-weight:400;color:var(--muted)}
   .filter-chip.is-active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
   .places-toolbar{
@@ -2148,7 +2152,7 @@
   </div>
 
   <div class="places-search">
-    <input type="text" id="places-q" placeholder="搜尋名稱、地區、特色…例如:咖啡、淺草、溫泉">
+    <input type="text" id="places-q" placeholder="搜尋名稱、地區、特色…可用空格找多個詞,例如:淺草 咖啡">
     <div class="places-filters" id="places-filters"></div>
     <div class="places-regions" id="places-regions" aria-label="依區域篩選"></div>
   </div>
@@ -2244,6 +2248,47 @@
   function esc(s){
     return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
+  // ---------- 搜尋用:日文漢字 ↔ 繁體互通 ----------
+  // 每個字一對一換成同一個字,所以換完的字串和原文位置對得上(標出關鍵字時要用)
+  const KANJI_PAIRS = '浅淺 渋澀 黒黑 沢澤 広廣 駅站 恵惠 楽樂 薬藥 鉄鐵 銭錢 桜櫻 歩步 関關 円圓 県縣 区區 辺邊 寿壽 売賣 営營 単單 宝寶 稲稻 将將 総總 竜龍 亀龜 気氣 発發 伝傳 転轉 軽輕 両兩 様樣 鶏雞 麺麵 蔵藏 浜濱 横橫 徳德 仏佛 塩鹽 処處 庁廳 舗舖 帯帶 豊豐 芸藝 実實 当當 国國 学學 体體 読讀 写寫 来來 会會 対對 応應 焼燒 湾灣 栄榮 覚覺 観觀 検檢 険險 験驗 醸釀 晩晚 黄黃 灯燈 戸戶 図圖 団團 囲圍 狭狹 斎齋 斉齊 乗乘 剣劍 広廣 拡擴 鉱鑛 絵繪 縁緣 緑綠 録錄 隣鄰 霊靈 戻戾 歳歲 雑雜 鎮鎭 闘鬥 弁辨 価價 児兒 争爭 並竝 屋屋';
+  const KANJI_MAP = {};
+  KANJI_PAIRS.split(' ').forEach(pr => { if (pr.length === 2 && pr[0] !== pr[1]) KANJI_MAP[pr[0]] = pr[1]; });
+  function normChar(ch){
+    const c = KANJI_MAP[ch] || ch, lc = c.toLowerCase();
+    return lc.length === 1 ? lc : c;
+  }
+  function normText(s){ // 搜尋比對用:去掉 ** 粗體符號、全形轉半形英數、漢字互通、英文不分大小寫
+    return String(s || '').replace(/\*\*/g, '').replace(/[\uFF01-\uFF5E]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+      .split('').map(normChar).join('');
+  }
+  function searchTerms(q){ // 空格(半形或全形)分開的每個詞都要符合
+    return normText(q).split(/[\s\u3000]+/).filter(Boolean);
+  }
+  // 把容器裡的文字中出現的關鍵字包成 <mark>(只處理文字,不動連結和標籤)
+  function highlightTerms(root, terms){
+    if (!terms.length) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: n =>
+      (n.parentElement && n.parentElement.closest('a, mark, .place-new')) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT});
+    const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => {
+      const text = node.nodeValue, low = text.split('').map(normChar).join('');
+      const ranges = [];
+      terms.forEach(t => { let i = low.indexOf(t); while (t && i >= 0) { ranges.push([i, i + t.length]); i = low.indexOf(t, i + t.length); } });
+      if (!ranges.length) return;
+      ranges.sort((a, b) => a[0] - b[0]);
+      const merged = [];
+      ranges.forEach(r => { const last = merged[merged.length - 1]; if (last && r[0] <= last[1]) last[1] = Math.max(last[1], r[1]); else merged.push(r.slice()); });
+      const frag = document.createDocumentFragment(); let pos = 0;
+      merged.forEach(([a, b]) => {
+        if (a > pos) frag.appendChild(document.createTextNode(text.slice(pos, a)));
+        const m = document.createElement('mark'); m.className = 'search-hit'; m.textContent = text.slice(a, b); frag.appendChild(m);
+        pos = b;
+      });
+      if (pos < text.length) frag.appendChild(document.createTextNode(text.slice(pos)));
+      node.parentNode.replaceChild(frag, node);
+    });
+  }
+
   function md(s){ // 只支援 **粗體** 和換行
     return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\r?\n/g, '<br>');
   }
@@ -2661,17 +2706,21 @@
       ['原宿・表參道', /原宿|表參道|表参道|神宮前|明治神宮|青山|竹下/],
       ['代官山・中目黑・澀谷', /澀谷|渋谷|中目黒|中目黑|代官山|惠比壽|恵比寿/],
       ['新宿', /新宿/],
+      ['池袋', /池袋/],
       ['豐洲・台場', /豐洲|豊洲|台場/],
       ['富士山・河口湖', /河口湖|富士|忍野/],
       ['輕井澤', /輕井澤|軽井沢|追分/],
       ['越後湯澤', /湯澤|湯沢|GALA/i]
     ];
     const REGION_ORDER = REGIONS.map(r => r[0]).concat(['其他']);
+    const REMOTE = ['富士山・河口湖', '輕井澤', '越後湯澤'];
     const regionOf = (o) => {
       const own = (o['區域'] || '').trim();
       if (own) return own;
       const text = (o['地區'] || '') + ' ' + (o['名稱'] || '');
-      const hit = REGIONS.find(r => r[1].test(o['地區'] || '')) || REGIONS.find(r => r[1].test(text));
+      // 先比對東京以外的地區,避免「舊輕銀座」被當成東京的銀座
+      const ordered = REGIONS.slice().sort((x, y) => (REMOTE.includes(y[0]) ? 1 : 0) - (REMOTE.includes(x[0]) ? 1 : 0));
+      const hit = ordered.find(r => r[1].test(o['地區'] || '')) || ordered.find(r => r[1].test(text));
       return hit ? hit[0] : '其他';
     };
     const CAT_COLOR = {cafe:'#8a6427', bread:'#96702c', food:'#c1432b', izakaya:'#6f4a8a', kids:'#c94f7c', shop:'#2d4a7c', market:'#5a6b3a', spot:'#0f7b6c'};
@@ -2683,7 +2732,7 @@
       const added = parseDate(o['新增日期']);
       return {
         n: o['名稱'], c: p.kind === 'spot' ? 'spot' : (PLACE_CAT[o['類型']] || (p.kind === 'food' ? 'food' : 'shop')),
-        type: o['類型'] || '', area: o['地區'] || '', region: regionOf(o), hours: o['營業時間'] || '',
+        type: o['類型'] || '', area: o['地區'] || '', region: regionOf(o), hours: o['營業時間'] || '', yearEnd: o['年末營業'] || '',
         day: refs.length ? refs.map(n => 'Day ' + n).join(' · ') : (o['適合哪天'] ? '建議 ' + o['適合哪天'] : '還沒排'),
         scheduled: refs.length > 0, note: o['說明'] || '', addr: o['地址'] || '', map: o['地圖搜尋'] || o['名稱'],
         lat: p.ll ? p.ll[0] : null, lng: p.ll ? p.ll[1] : null, link: o['參考連結'] || '',
@@ -2725,12 +2774,20 @@
     const fmtDist = m => m == null ? '' : (m < 950 ? Math.round(m / 10) * 10 + ' m' : (m < 100000 ? (m / 1000).toFixed(1) + ' km' : Math.round(m / 1000) + ' km'));
     const distTo = p => (!userPos || typeof p.lat !== 'number') ? null : distMeters(userPos.lat, userPos.lng, p.lat, p.lng);
 
+    // 卡片上看得到的欄位;只出現在看不到的欄位時,卡片下面會補一行「也符合」
+    const SHOWN_FIELDS = p => [p.n, p.type || CAT_LABEL[p.c], p.area, p.hours, p.day, p.note];
+    const HIDDEN_FIELDS = [['地址', 'addr'], ['地圖搜尋', 'map'], ['年末營業', 'yearEnd'], ['區域', 'region']];
+    let terms = [];
+    PLACES.forEach(p => {
+      p._shown = normText(SHOWN_FIELDS(p).join(' '));
+      p._all = p._shown + ' ' + normText(HIDDEN_FIELDS.map(f => p[f[1]]).join(' '));
+    });
     function matched(){
-      const q = qEl.value.trim().toLowerCase();
+      terms = searchTerms(qEl.value);
       const list = PLACES.filter(p => {
         if (activeCat === 'pocket' ? p.scheduled : (activeCat !== 'all' && p.c !== activeCat)) return false;
         if (activeRegion !== 'all' && p.region !== activeRegion) return false;
-        return !q || (p.n + ' ' + p.area + ' ' + p.region + ' ' + p.note + ' ' + p.day + ' ' + p.addr + ' ' + p.type).toLowerCase().includes(q);
+        return terms.every(t => p._all.includes(t));
       });
       if (sortByDist && userPos) return list.slice().sort((a, b) => { const da = distTo(a), db = distTo(b); return da == null ? 1 : (db == null ? -1 : da - db); });
       return list;
@@ -2743,9 +2800,17 @@
         list.forEach(p => { (groups[p.region] = groups[p.region] || []).push(p); });
         gridEl.innerHTML = Object.keys(groups).sort((a, b) => regionRank(a) - regionRank(b) || a.localeCompare(b)).map(r =>
           '<h3 class="places-group-head">' + esc(r) + '<small>' + groups[r].length + ' 個</small></h3>' + groups[r].map(cardHTML).join('')).join('');
-        return;
+      } else {
+        gridEl.innerHTML = list.map(cardHTML).join('');
       }
-      gridEl.innerHTML = list.map(cardHTML).join('');
+      gridEl.querySelectorAll('.place-card').forEach(c => highlightTerms(c, terms));
+    }
+    function hiddenHitHTML(p){
+      const missing = terms.filter(t => !p._shown.includes(t));
+      if (!missing.length) return '';
+      const hits = HIDDEN_FIELDS.filter(([, k]) => p[k] && missing.some(t => normText(p[k]).includes(t)))
+        .map(([label, k]) => '<span class="hit-label">' + label + '</span>' + esc(p[k]));
+      return hits.length ? '<div class="place-hit">也符合:' + hits.join('<span class="sep">|</span>') + '</div>' : '';
     }
     function cardHTML(p){
       return (
@@ -2757,6 +2822,7 @@
             (distTo(p) != null ? ' <span class="place-dist">◎ ' + fmtDist(distTo(p)) + '</span>' : '') +
             (p.lat == null ? ' <span class="place-day">待確認位置</span>' : '') + '</div>' +
           (p.note ? '<div class="place-note">' + md(p.note) + '</div>' : '') +
+          hiddenHitHTML(p) +
           '<a class="place-map" href="' + gmap(p.map) + '" target="_blank" rel="noopener">在 Google 地圖開啟 →</a>' +
           (p.link ? ' <a class="place-map" href="' + esc(p.link) + '" target="_blank" rel="noopener">參考連結 →</a>' : '') +
         '</div>');

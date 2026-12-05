@@ -490,3 +490,11 @@ html[data-theme="glass"] .regions-label{color:var(--g-label-3);font-weight:600}
 html[data-theme="glass"] .places-group-head{font-family:var(--g-font);font-size:20px;font-weight:700;color:var(--g-label);border-bottom:none;margin:20px 4px 0;padding-bottom:0}
 html[data-theme="glass"] .places-group-head:first-child{margin-top:0}
 html[data-theme="glass"] .places-group-head small{color:var(--g-label-3);font-size:13px}
+
+/* 口袋名單:搜尋關鍵字標示 */
+html[data-theme="glass"] mark.search-hit{background:rgba(255,204,0,.5);color:inherit;border-radius:4px;padding:0 2px}
+html[data-theme="glass"] .place-hit{color:var(--g-label-3)}
+html[data-theme="glass"] .place-hit .hit-label{border-color:var(--g-border);color:var(--g-label-2)}
+@media (prefers-color-scheme: dark){
+  html[data-theme="glass"] mark.search-hit{background:rgba(255,214,10,.32)}
+}
